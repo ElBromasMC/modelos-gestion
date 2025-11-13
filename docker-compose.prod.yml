@@ -1,0 +1,17 @@
+services:
+  webserver:
+    restart: unless-stopped
+    build:
+      context: ./src
+      dockerfile: ./Dockerfile
+      target: production
+    environment:
+      - ENV=production
+    expose:
+      - "8080"
+    volumes:
+      - app-images:/home/runner/app/uploads
+
+volumes:
+  app-images:
+
