@@ -1,5 +1,41 @@
+# Entorno virtual
 venv/
-node_modules/
-uploads/
-__pycache__/
+env/
+ENV/
 
+# Node modules
+node_modules/
+package-lock.json
+
+# CSS compilado (Tailwind)
+app/static/css/styles.css
+
+# Archivos subidos
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Base de datos
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Variables de entorno
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

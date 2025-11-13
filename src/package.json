@@ -1,0 +1,15 @@
+{
+  "name": "gestorturno",
+  "version": "1.0.0",
+  "description": "Sistema de gestión de turnos y asignación de horas",
+  "scripts": {
+    "build:css": "tailwindcss -i ./app/static/css/input.css -o ./app/static/css/styles.css --minify",
+    "watch:css": "tailwindcss -i ./app/static/css/input.css -o ./app/static/css/styles.css --watch"
+  },
+  "keywords": ["flask", "tailwind", "python"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tailwindcss": "^3.4.1"
+  }
+}

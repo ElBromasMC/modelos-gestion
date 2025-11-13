@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}Asignación de Horas - GestorTurno{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="fas fa-clock mr-3"></i>Asignación de Horas por Rubro
+    </h1>
+    <div class="flex gap-4">
+        <a href="{{ url_for('uploads.export_assignments', anio=anio) }}"
+           class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 transition">
+            <i class="fas fa-file-excel mr-2"></i>Exportar Excel
+        </a>
+    </div>
+</div>
+
+<!-- Selector de Año -->
+<div class="bg-white rounded-lg shadow p-4 mb-6">
+    <form method="GET" action="{{ url_for('assignments.list_assignments') }}" class="flex items-center gap-4 flex-wrap">
+        <label for="anio" class="font-medium text-gray-700">Año:</label>
+        <input type="number" id="anio" name="anio" value="{{ anio }}"
+               class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+               min="2020" max="2100">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            <i class="fas fa-sync mr-2"></i>Cambiar Año
+        </button>
+        <div class="ml-auto bg-yellow-100 border border-yellow-300 text-yellow-800 px-4 py-2 rounded-lg">
+            <i class="fas fa-info-circle mr-2"></i>Horas Máximas Semanales: <strong>{{ max_hours }}</strong>
+        </div>
+    </form>
+</div>
+
+<!-- Buscador -->
+<div class="bg-white rounded-lg shadow p-4 mb-6">
+    <div class="relative">
+        <input type="text" id="searchWorker" placeholder="Buscar trabajador por nombre..."
+               class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <i class="fas fa-search absolute left-4 top-4 text-gray-400"></i>
+    </div>
+</div>
+
+<!-- Info -->
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+    <p class="text-sm text-blue-800">
+        <i class="fas fa-info-circle mr-2"></i>
+        Haz clic en un trabajador para expandir y editar sus horas asignadas por rubro. Usa el botón "Guardar este trabajador" dentro de cada sección para guardar los cambios.
+    </p>
+</div>
+
+<!-- Lista de Trabajadores -->
+<form method="POST" action="{{ url_for('assignments.save_assignments') }}" id="assignmentsForm">
+    <input type="hidden" name="anio" value="{{ anio }}">
+
+    <div class="space-y-4" id="workersContainer">
+        {% for worker in workers %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:border-blue-300 transition worker-card"
+             data-worker-name="{{ worker.nombre }}"
+             data-worker-id="{{ worker.id }}">
+            <!-- Encabezado del Trabajador -->
+            <div class="flex items-center justify-between p-4 cursor-pointer bg-gray-50 hover:bg-gray-100 transition"
+                 onclick="toggleWorker('{{ worker.id }}')">
+                <div class="flex items-center gap-4 flex-1">
+                    <div class="flex-shrink-0">
+                        {% if worker.foto_path %}
+                        <img src="/uploads/{{ worker.foto_path }}"
+                             alt="{{ worker.nombre }}" class="h-12 w-12 rounded-full object-cover">
+                        {% else %}
+                        <div class="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-user text-blue-600 text-xl"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900">{{ worker.nombre }}</h3>
+                        <p class="text-sm text-gray-500">{{ worker.puesto }} - {{ worker.id }}</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="worker-total" data-worker="{{ worker.id }}">
+                            <span class="text-2xl font-bold total-hours" id="total-{{ worker.id }}">0</span>
+                            <span class="text-sm text-gray-500">/ {{ max_hours }} hrs</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="status-badge" id="status-{{ worker.id }}"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-200" id="icon-{{ worker.id }}"></i>
+                </div>
+            </div>
+
+            <!-- Contenido Expandible -->
+            <div class="hidden p-6 bg-white border-t border-gray-200" id="content-{{ worker.id }}">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                    {% for rubro in rubros %}
+                    {% set key = worker.id ~ '_' ~ rubro.id %}
+                    {% set assignment = assignment_map.get(key) %}
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="flex-1">
+                            <label for="hours_{{ worker.id }}_{{ rubro.id }}"
+                                   class="text-sm font-medium text-gray-700 block mb-1">
+                                {{ rubro.nombre }}
+                            </label>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <input type="number"
+                                   name="hours_{{ worker.id }}_{{ rubro.id }}"
+                                   id="hours_{{ worker.id }}_{{ rubro.id }}"
+                                   value="{{ assignment.horas if assignment else '' }}"
+                                   step="0.5"
+                                   min="0"
+                                   class="w-20 px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-blue-500 assignment-input"
+                                   data-worker="{{ worker.id }}"
+                                   placeholder="0">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Botón de Guardado Individual -->
+                <div class="flex justify-end border-t pt-4">
+                    <button type="button" onclick="saveWorker('{{ worker.id }}')"
+                            class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition flex items-center gap-2">
+                        <i class="fas fa-save"></i>
+                        <span>Guardar este trabajador</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</form>
+
+<!-- Notificaciones Toast -->
+<div id="toast-container" class="fixed top-20 right-8 z-50 space-y-2"></div>
+
+{% if workers|length == 0 %}
+<div class="text-center py-12 bg-white rounded-lg shadow mt-6">
+    <i class="fas fa-users text-6xl text-gray-300 mb-4"></i>
+    <p class="text-gray-500 text-lg">No hay trabajadores activos para asignar horas</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const maxHours = {{ max_hours }};
+    const anio = {{ anio }};
+
+    // Mostrar notificación toast
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+
+        toast.className = `${bgColor} text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-slide-in`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} text-xl"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Guardar un trabajador específico
+    async function saveWorker(workerId) {
+        const formData = new FormData();
+        formData.append('anio', anio);
+
+        // Obtener todos los inputs de este trabajador
+        document.querySelectorAll(`.assignment-input[data-worker="${workerId}"]`).forEach(input => {
+            formData.append(input.name, input.value || '0');
+        });
+
+        try {
+            const response = await fetch('{{ url_for("assignments.save_assignments") }}', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                showToast(`Asignaciones de ${document.querySelector(`[data-worker-id="${workerId}"]`).dataset.workerName} guardadas correctamente`, 'success');
+            } else {
+                showToast('Error al guardar las asignaciones', 'error');
+            }
+        } catch (error) {
+            showToast('Error de conexión al guardar', 'error');
+        }
+    }
+
+    // Filtrar trabajadores por nombre
+    document.getElementById('searchWorker').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const workers = document.querySelectorAll('.worker-card');
+
+        workers.forEach(worker => {
+            const name = worker.dataset.workerName.toLowerCase();
+            if (name.includes(searchTerm)) {
+                worker.style.display = '';
+            } else {
+                worker.style.display = 'none';
+            }
+        });
+    });
+
+    // Función para expandir/contraer trabajador
+    function toggleWorker(workerId) {
+        const content = document.getElementById(`content-${workerId}`);
+        const icon = document.getElementById(`icon-${workerId}`);
+
+        if (content.classList.contains('hidden')) {
+            content.classList.remove('hidden');
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            content.classList.add('hidden');
+            icon.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    // Calcular totales en tiempo real
+    function updateTotals() {
+        const workers = new Set();
+        document.querySelectorAll('.assignment-input').forEach(input => {
+            workers.add(input.dataset.worker);
+        });
+
+        workers.forEach(workerId => {
+            let total = 0;
+            document.querySelectorAll(`.assignment-input[data-worker="${workerId}"]`).forEach(input => {
+                const value = parseFloat(input.value) || 0;
+                total += value;
+            });
+
+            const totalSpan = document.getElementById(`total-${workerId}`);
+            const statusBadge = document.getElementById(`status-${workerId}`);
+
+            if (totalSpan) {
+                totalSpan.textContent = total.toFixed(1);
+
+                // Actualizar badge de estatus
+                if (total > maxHours) {
+                    totalSpan.classList.add('text-red-600');
+                    totalSpan.classList.remove('text-green-600', 'text-gray-600');
+                    statusBadge.innerHTML = '<span class="px-2 py-1 bg-red-100 text-red-800 text-xs font-semibold rounded">Excedido</span>';
+                } else if (total > 0) {
+                    totalSpan.classList.add('text-green-600');
+                    totalSpan.classList.remove('text-red-600', 'text-gray-600');
+                    statusBadge.innerHTML = '<span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded">OK</span>';
+                } else {
+                    totalSpan.classList.add('text-gray-600');
+                    totalSpan.classList.remove('text-red-600', 'text-green-600');
+                    statusBadge.innerHTML = '<span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded">Sin asignar</span>';
+                }
+            }
+        });
+    }
+
+    // Event listeners
+    document.querySelectorAll('.assignment-input').forEach(input => {
+        input.addEventListener('input', updateTotals);
+    });
+
+    // Calcular totales iniciales
+    updateTotals();
+
+    // Añadir animación de slide-in para toast
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slide-in {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .animate-slide-in {
+            animation: slide-in 0.3s ease-out;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

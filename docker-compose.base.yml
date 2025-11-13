@@ -2,6 +2,7 @@ services:
   webserver:
     environment:
       - SESSION_SECRET=${SESSION_SECRET}
+      - MAX_WEEKLY_HOURS=${MAX_WEEKLY_HOURS}
       # Seeder
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
