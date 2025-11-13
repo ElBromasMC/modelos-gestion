@@ -5,6 +5,7 @@ USER root
 RUN apk add --no-cache \
     make \
     nodejs \
+    bash \
     npm
 
 # Create and switch to non-root user
@@ -59,7 +60,6 @@ FROM base AS development
 USER root
 RUN apk add --no-cache \
     inotify-tools \
-    bash \
     ripgrep
 
 # Fix npm -g installation

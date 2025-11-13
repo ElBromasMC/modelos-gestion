@@ -22,6 +22,7 @@ GestorTurno es una aplicación web que automatiza el control laboral enfocado en
 - **Base de Datos**: SQLite
 - **Frontend**: HTML5, Tailwind CSS 3.4.1, JavaScript
 - **ORM**: SQLAlchemy
+- **Servidor WSGI**: Waitress (producción)
 - **Archivos Excel**: openpyxl
 - **Imágenes**: Pillow
 - **Build Tools**: npm, Tailwind CSS CLI
@@ -95,13 +96,15 @@ La aplicación estará disponible en `http://localhost:8080`
 
 ### Modo Producción
 
-Para producción, primero compila el CSS y luego ejecuta el servidor:
+Para producción, primero compila el CSS y luego ejecuta el servidor con Waitress (servidor WSGI):
 
 ```bash
 make build-css
 export ENV=production
 python run.py
 ```
+
+El servidor usará automáticamente **Waitress** en modo producción (4 threads), proporcionando un servidor WSGI robusto y adecuado para producción.
 
 ### Otros Comandos
 

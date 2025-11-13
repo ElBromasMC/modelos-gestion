@@ -9,9 +9,11 @@ services:
       - ENV=production
     expose:
       - "8080"
+    ports:
+      - "5678:8080"
     volumes:
-      - app-db:/home/runner/app/instance
-      - app-images:/home/runner/app/uploads
+      - app-db:/home/runner/src/instance
+      - app-images:/home/runner/src/uploads
 
 volumes:
   app-db:
