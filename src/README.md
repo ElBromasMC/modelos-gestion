@@ -42,21 +42,44 @@ git clone <repository-url>
 cd gestorturno
 ```
 
-2. Crear archivo de variables de entorno:
+2. Crear y activar entorno virtual:
+```bash
+python3 -m venv venv
+source venv/bin/activate  # En Linux/Mac
+# o
+venv\Scripts\activate     # En Windows
+```
+
+3. Instalar dependencias de Python:
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+4. Instalar dependencias de npm:
+```bash
+npm install
+```
+
+5. Compilar CSS inicial:
+```bash
+npm run build:css
+```
+
+6. Crear archivo de variables de entorno:
 ```bash
 cp .env.example .env
 ```
 
-3. Editar el archivo `.env` con tus configuraciones
-
-4. Instalar dependencias:
-```bash
-make install
-```
-
-Este comando instalará tanto las dependencias de Python como las de npm, y compilará el CSS inicial de Tailwind.
+7. Editar el archivo `.env` con tus configuraciones
 
 ## Uso
+
+**IMPORTANTE:** Asegúrate de tener activado el entorno virtual antes de ejecutar los comandos:
+```bash
+source venv/bin/activate  # En Linux/Mac
+venv\Scripts\activate     # En Windows
+```
 
 ### Modo Desarrollo (con live-reload)
 
@@ -72,20 +95,20 @@ La aplicación estará disponible en `http://localhost:8080`
 
 ### Modo Producción
 
-```bash
-make prod
-```
+Para producción, primero compila el CSS y luego ejecuta el servidor:
 
-Este comando compila el CSS optimizado para producción e inicia el servidor.
+```bash
+make build-css
+export ENV=production
+python run.py
+```
 
 ### Otros Comandos
 
 ```bash
-make help         # Ver todos los comandos disponibles
-make install-npm  # Instalar solo dependencias npm
-make build-css    # Compilar CSS de Tailwind para producción
-make clean        # Limpiar archivos temporales
-make test         # Ejecutar pruebas
+make help       # Ver todos los comandos disponibles
+make build-css  # Compilar CSS de Tailwind para producción
+make clean      # Limpiar archivos temporales
 ```
 
 ## Variables de Entorno

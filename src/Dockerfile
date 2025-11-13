@@ -36,6 +36,7 @@ FROM base AS production
 USER runner
 WORKDIR /home/runner/src
 COPY --chown=runner:runner . .
+RUN make build-css
 
 # Create required folders
 RUN mkdir -p /home/runner/src/uploads \

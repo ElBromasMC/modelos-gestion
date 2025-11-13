@@ -1,5 +1,7 @@
 #!/bin/bash
 
+cd /home/runner/src
+
 # Check if "venv" exists in the current directory.
 if [ -d "venv" ]; then
     echo "Found venv in the current directory. Removing it..."
