@@ -10,8 +10,10 @@ services:
     expose:
       - "8080"
     volumes:
+      - app-db:/home/runner/app/instance
       - app-images:/home/runner/app/uploads
 
 volumes:
+  app-db:
   app-images:
 
